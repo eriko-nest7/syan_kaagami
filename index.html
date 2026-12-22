@@ -63,8 +63,8 @@
   <!-- 3DモデルとAR設定 -->
   <model-viewer
     id="my-model"
-    src="arisu_01.glb"
-    alt="arisu_01"
+    src="syan_kagami.glb"
+    alt="syan_kagami"
     ar
     ar-modes="webxr scene-viewer quick-look"
     ar-placement="floor"
@@ -104,7 +104,7 @@
 
     // エラー時のアラート
     modelViewer.addEventListener('error', () => {
-      alert('3Dモデル(arisu_01.glb)が見つかりません。GitHubのファイル名を確認してください。');
+      alert('3Dモデル(syan_kagami.glb)が見つかりません。GitHubのファイル名を確認してください。');
     });
 
     // 再生・一時停止の切り替え
@@ -121,7 +121,7 @@
         syncBtn.textContent = '⏸ 一時停止';
 
         bgMusic.play().catch(err => {
-          alert('音楽(darin.mp3)が再生できません。GitHubに darin.mp3 が正しくアップされているか確認してください。\n詳細: ' + err.name);
+          alert('音楽(syan.mp3)が再生できません。GitHubに syan.mp3 が正しくアップされているか確認してください。\n詳細: ' + err.name);
         });
       } else {
         isPlaying = false;
