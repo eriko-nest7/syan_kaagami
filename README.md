@@ -1,1 +1,0 @@
-# syan_kaagami
