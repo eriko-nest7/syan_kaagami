@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR Model Viewer with Audio</title>
+  <script>
+    // URL短縮を防ぐため分割してスクリプトを読み込みます
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://ajax.googleapis.com/ajax/libs/' + 'model-viewer/4.4.0/model-viewer.min.js';
+    document.head.appendChild(s);
+  </script>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background-color: #f4f4f4;
+      font-family: sans-serif;
+    }
+    model-viewer {
+      width: 100%;
+      height: 80vh;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+    }
+    #reset-btn {
+      background-color: #6c757d;
+    }
+    #ar-sync-btn {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    model-viewer[ar-status="session-started"] #ar-sync-btn {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3DモデルとAR設定 -->
+  <model-viewer
+    id="my-model"
+    src="syan_kagami.glb"
+    alt="syan_kagami"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    ar-placement="floor"
+    camera-controls
+    touch-action="pan-y"
+    shadow-intensity="1">
+    
+    <!-- AR空間内でタップできる同期再生ボタン -->
+    <button id="ar-sync-btn">🎵 音楽とモーションを同時再生</button>
+  </model-viewer>
+
+  <!-- 音楽ファイル -->
+  <audio id="bg-music" src="darin.mp3" preload="auto" loop></audio>
+  
+  <!-- 通常画面用の操作ボタン -->
+  <div class="controls">
+    <button id="sync-btn">▶ 音楽とモーションを再生</button>
+    <button id="reset-btn">⏮ 最初から</button>
+  </div>
+
+  <script>
+    const modelViewer = document.querySelector('#my-model');
+    const bgMusic = document.querySelector('#bg-music');
+    const syncBtn = document.querySelector('#sync-btn');
+    const resetBtn = document.querySelector('#reset-btn');
+    const arSyncBtn = document.querySelector('#ar-sync-btn');
+
+    let isPlaying = false;
+
+    // モデル読み込み完了時は最初のフレームで静止させて待機
+    modelViewer.addEventListener('load', () => {
+      if (typeof modelViewer.pause === 'function') {
+        modelViewer.pause();
+        modelViewer.currentTime = 0;
+      }
+    });
+
+    // エラー時のアラート
+    modelViewer.addEventListener('error', () => {
+      alert('3Dモデル(syan_kagami.glb)が見つかりません。GitHubのファイル名を確認してください。');
+    });
+
+    // 再生・一時停止の切り替え
+    syncBtn.addEventListener('click', () => {
+      if (typeof modelViewer.play !== 'function') {
+        alert('3Dビューアーがまだ読み込み中です。数秒待ってからもう一度押してください。');
+        return;
+      }
+
+      if (!isPlaying) {
+        isPlaying = true;
+        modelViewer.currentTime = bgMusic.currentTime || 0;
+        modelViewer.play();
+        syncBtn.textContent = '⏸ 一時停止';
+
+        bgMusic.play().catch(err => {
+          alert('音楽(syan.mp3)が再生できません。GitHubに syan.mp3 が正しくアップされているか確認してください。\n詳細: ' + err.name);
+        });
+      } else {
+        isPlaying = false;
+        bgMusic.pause();
+        modelViewer.pause();
+        syncBtn.textContent = '▶ 再開';
+      }
+    });
+
+    // 最初から同時再生（0秒リセット）
+    function playFromStart() {
+      if (typeof modelViewer.play !== 'function') return;
+      isPlaying = true;
+      bgMusic.currentTime = 0;
+      modelViewer.currentTime = 0;
+      modelViewer.play();
+      syncBtn.textContent = '⏸ 一時停止';
+
+      bgMusic.play().catch(err => {
+        console.log('音楽再生スキップ:', err);
+      });
+    }
+
+    resetBtn.addEventListener('click', playFromStart);
+    arSyncBtn.addEventListener('click', playFromStart);
+
+    // AR空間（WebXR）に入ったときも0秒から同時再生を試みる
+    modelViewer.addEventListener('ar-status', (event) => {
+      if (event.detail.status === 'session-started') {
+        playFromStart();
+      }
+    });
+  </script>
+
+</body>
+</html>
